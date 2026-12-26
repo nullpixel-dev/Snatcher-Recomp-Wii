@@ -1,0 +1,60 @@
+# The builder for Mac, Windows and Linux. No game data is here or needed. By hand (Actions > builder > Run workflow), or on a tag v*:
+# then the files are put into a release
+name: builder
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: write
+jobs:
+  kit:
+    runs-on: ubuntu-latest
+    container: devkitpro/devkitppc:latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: which python3 make || (apt-get update && apt-get install -y python3 make)
+      - run: make -j4 -C wii kit
+      - uses: actions/upload-artifact@v4
+        with: { name: kit, path: kit }
+  app:
+    needs: kit
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: macos-latest, name: mac-apple-silicon }
+          - { os: macos-15-intel, name: mac-intel }
+          - { os: windows-latest, name: windows }
+          - { os: ubuntu-22.04, name: linux }
+    runs-on: ${{ matrix.os }}
+    defaults: { run: { shell: bash } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.13" }
+      - uses: actions/download-artifact@v4
+        with: { name: kit, path: kit }
+      - run: pip install pyinstaller ziglang==0.17.1 tkinterdnd2
+      - run: python builder/app.py --selftest
+      - run: pyinstaller --noconfirm builder/builder.spec
+      - name: the finished app's own check
+        run: |
+          case "$RUNNER_OS" in
+            macOS) "dist/Snatcher Builder.app/Contents/MacOS/Snatcher Builder" --selftest ;;
+            Windows) "dist/Snatcher Builder/Snatcher Builder.exe" --selftest ;;
+            Linux) "dist/Snatcher Builder/Snatcher Builder" --selftest ;;
+          esac
+      - name: pack
+        run: |
+          mkdir out
+          case "$RUNNER_OS" in
+            macOS) ditto -c -k --keepParent "dist/Snatcher Builder.app" "out/Snatcher-Builder-${{ matrix.name }}.zip" ;;
+            Windows) 7z a "out/Snatcher-Builder-windows.zip" "./dist/Snatcher Builder" ;;
+            Linux) tar -C dist -czf "out/Snatcher-Builder-linux.tar.gz" "Snatcher Builder" ;;
+          esac
+      - uses: actions/upload-artifact@v4
+        with: { name: "${{ matrix.name }}", path: out }
+      - if: startsWith(github.ref, 'refs/tags/')
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 || gh release create "$GITHUB_REF_NAME" --draft --title "Snatcher Builder $GITHUB_REF_NAME" || true; gh release upload "$GITHUB_REF_NAME" out/* --clobber

@@ -1,0 +1,2 @@
+#pragma once
+namespace std { template <class T> constexpr int popcount(T v) { return __builtin_popcountll(v); } }

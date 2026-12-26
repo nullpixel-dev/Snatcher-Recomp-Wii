@@ -1,0 +1,25 @@
+# nothing of the game, and nothing made from it
+work/
+build/
+wii/build/
+*.bin
+*.cue
+*.iso
+*.img
+*.chd
+*.zip
+*.dol
+*.elf
+*.sav
+*.aim
+*.wav
+*.ppm
+*.log
+.DS_Store
+*.bak*
+__pycache__/
+._*
+*.sav.new
+kit/
+wii/build-kit/
+dist/

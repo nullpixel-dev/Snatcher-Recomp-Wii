@@ -1,0 +1,3 @@
+#pragma once
+#include <cstddef>
+namespace std { template <class T> class vector { T *m_from = nullptr, *m_to = nullptr, *m_end = nullptr; public: size_t size() const { return static_cast<size_t>(m_to - m_from); } void clear() { m_to = m_from; } bool empty() const { return m_from == m_to; } T *data() { return m_from; } const T *data() const { return m_from; } T &operator[](size_t n) { return m_from[n]; } const T &operator[](size_t n) const { return m_from[n]; } T *begin() { return m_from; } T *end() { return m_to; } const T *begin() const { return m_from; } const T *end() const { return m_to; } }; }

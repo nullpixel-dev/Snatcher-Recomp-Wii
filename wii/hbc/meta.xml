@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<app version="1">
+  <name>Snatcher</name>
+  <coder>Rob (Astro Arcade)</coder>
+  <version>1.0</version>
+  <short_description>Snatcher (Sega CD), recompiled</short_description>
+  <long_description>Needs your own disc image: its .cue and .bin in cps2/snatcher on this card or stick. Not affiliated with Konami or Sega.</long_description>
+</app>
