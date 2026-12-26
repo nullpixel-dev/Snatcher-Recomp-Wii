@@ -170,8 +170,8 @@ def compile_into(gen, kit, work, step=lambda done, of: None):
     script = os.path.join(work, "slot.ld"); elf = os.path.join(work, "gen.elf")
     with open(script, "w") as f:
         f.write("".join("%s = 0x%08X;\n" % s for s in info["symbols"].items()))
-        f.write("SECTIONS {\n . = 0x%08X;\n .slot : { KEEP(*(.slot.a)) . = ALIGN(32); KEEP(*(.slot.b)) . = ALIGN(32); KEEP(*(.slot.c)) *(.text .text.*) *(.rodata .rodata.*)"
-                " *(.sdata2 .sdata2.*) *(.data .data.* .sdata .sdata.* .bss .bss.* .sbss .sbss.* COMMON) }\n /DISCARD/ : { *(.comment) *(.note*) *(.eh_frame*) *(.gnu*) *(.debug*) }\n}\n" % info["slot"])
+        f.write("PHDRS { all PT_LOAD FLAGS(7); }\nSECTIONS {\n . = 0x%08X;\n .slot : { KEEP(*(.slot.a)) . = ALIGN(32); KEEP(*(.slot.b)) . = ALIGN(32); KEEP(*(.slot.c)) *(.text .text.*) *(.rodata .rodata.*)"
+                " *(.sdata2 .sdata2.*) *(.data .data.* .sdata .sdata.* .bss .bss.* .sbss .sbss.* COMMON) } :all\n /DISCARD/ : { *(.comment) *(.note*) *(.eh_frame*) *(.gnu*) *(.debug*) }\n}\n" % info["slot"])
     run([z, "ld.lld", "-m", "elf32ppc", "--no-dynamic-linker", "-static", "--entry=0", "-T", script, "-o", elf] + obj, env)
     image = bytearray(info["slot_size"]); most = 0
     for address, data, total in segments(open(elf, "rb").read()):
